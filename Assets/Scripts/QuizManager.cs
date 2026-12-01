@@ -188,7 +188,14 @@ public class QuizManager : MonoBehaviour
 
     void OnOptionSelected(int selectedIndex)
     {
-        if (selectedIndex == correctAnswerIndex)
+        bool isCorrect = selectedIndex == correctAnswerIndex;
+
+        // Jauges : chaque réponse coûte de l'argent, une bonne réponse augmente la satisfaction
+        // (on ne compte pas un quiz déjà réussi une seconde fois)
+        if (GameManager.Instance != null && !GameManager.Instance.IsQuizCompleted(currentQuestionID))
+            GameManager.Instance.RegisterAnswer(isCorrect);
+
+        if (isCorrect)
         {
             quizWindow.SetActive(false);
             solutionWindow.SetActive(true);
