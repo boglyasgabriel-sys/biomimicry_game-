@@ -1423,6 +1423,7 @@ MonoBehaviour:
   speed: 20
   rotationSpeed: 10
   startDelay: 1.6
+  placeOnStart: 1
 --- !u!23 &12125724
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -23260,6 +23261,7 @@ MonoBehaviour:
   speed: 20
   rotationSpeed: 10
   startDelay: 2.4
+  placeOnStart: 1
 --- !u!23 &172127107
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -67767,6 +67769,7 @@ MonoBehaviour:
   speed: 20
   rotationSpeed: 10
   startDelay: 0.8
+  placeOnStart: 1
 --- !u!23 &470262725
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -162222,7 +162225,7 @@ MonoBehaviour:
     solutionImage: {fileID: 3102096806849777459, guid: ac56e3deb31cbea418d97fa64ad34e5e, type: 3}
   - id: Glare
     contextImage: {fileID: -2460259296308148366, guid: a9dc983d9d2e2f04983814aaf7952a2e, type: 3}
-    quizBackgroundImage: {fileID: -5293632878644284700, guid: da7383754b45e3b4ea481642f517ce22, type: 3}
+    quizBackgroundImage: {fileID: 5450439815285447715, guid: efc30c4c01a14534a86cb64818fa8296, type: 3}
     solutionImage: {fileID: 9164814022589937834, guid: 32bfdd4f41fc7e540b3ddd67a410b2e3, type: 3}
   - id: Ventilation
     contextImage: {fileID: -7404949573793208813, guid: 7bab23ba7f25cb84fa8978d1240f1c1c, type: 3}
@@ -174890,6 +174893,7 @@ MonoBehaviour:
   speed: 20
   rotationSpeed: 10
   startDelay: 0
+  placeOnStart: 1
 --- !u!23 &1224053075
 MeshRenderer:
   m_ObjectHideFlags: 0

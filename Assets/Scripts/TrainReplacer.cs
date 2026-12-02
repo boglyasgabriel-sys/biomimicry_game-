@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class TrainReplacer : MonoBehaviour
 {
-    [Header("Train d'origine (Locomotive)")]
-    public GameObject oldTrain; // L'objet "train0"
+    [Header("Train d'origine (wagon de tête)")]
+    public GameObject oldTrain; // Le wagon de tête (wagon1)
 
     [Header("Nouveau train (Bec du Martin Pêcheur)")]
     public GameObject newTrain; // L'objet "replace_train"
@@ -20,36 +20,42 @@ public class TrainReplacer : MonoBehaviour
     }
 
     /// <summary>
-    /// Remplace la locomotive actuelle par le nouveau modèle à la position exacte
+    /// Remplace la tête du train par la locomotive au nez profilé, à la position exacte,
+    /// en reprenant sa progression sur le trajet (WagonFollower ou TrainFollowPath).
     /// </summary>
     public void ReplaceTrainModel()
     {
-        if (oldTrain == null || newTrain == null) return;
+        if (isReplaced || oldTrain == null || newTrain == null) return;
 
         isReplaced = true;
 
-        // 1. Activer le nouveau train avant de copier les transform/waypoints
-        newTrain.SetActive(true);
-
-        // 2. Copie exacte de la position et de la rotation actuelles de la locomotive
+        // 1. Copie exacte de la position et de la rotation actuelles
         newTrain.transform.position = oldTrain.transform.position;
         newTrain.transform.rotation = oldTrain.transform.rotation;
 
-        // 3. Transférer la progression des waypoints et la vitesse
+        // 2. Transférer la progression sur le trajet (avant l'activation, pour que Start ne replace pas le train au départ)
+        WagonFollower oldWagon = oldTrain.GetComponent<WagonFollower>();
+        WagonFollower newWagon = newTrain.GetComponent<WagonFollower>();
+        if (oldWagon != null && newWagon != null)
+        {
+            newWagon.waypoints = oldWagon.waypoints;
+            newWagon.speed = oldWagon.speed;
+            newWagon.rotationSpeed = oldWagon.rotationSpeed;
+            newWagon.ContinueFrom(oldWagon.GetCurrentWaypointIndex());
+        }
+
         TrainFollowPath oldScript = oldTrain.GetComponent<TrainFollowPath>();
         TrainFollowPath newScript = newTrain.GetComponent<TrainFollowPath>();
-
         if (oldScript != null && newScript != null)
         {
             newScript.waypoints = oldScript.waypoints;
             newScript.speed = oldScript.speed;
             newScript.rotationSpeed = oldScript.rotationSpeed;
-
-            // Transfère l'index du waypoint actuel pour que la nouvelle locomotive continue sans saut
             newScript.SetCurrentWaypointIndex(oldScript.GetCurrentWaypointIndex());
         }
 
-        // 4. Masquer l'ancien train
+        // 3. Afficher le nouveau train et masquer l'ancien
+        newTrain.SetActive(true);
         oldTrain.SetActive(false);
 
         Debug.Log("Train remplacé avec succès par le modèle profilé !");

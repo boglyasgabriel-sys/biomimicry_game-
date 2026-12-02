@@ -10,13 +10,26 @@ public class WagonFollower : MonoBehaviour
     [Header("Décalage au démarrage")]
     public float startDelay = 0f; // Temps d'attente en secondes avant de démarrer
 
+    [Tooltip("Place le wagon sur le premier waypoint au lancement (désactivé quand il remplace un wagon en cours de route)")]
+    public bool placeOnStart = true;
+
     private int currentWaypointIndex = 0;
     private float timer = 0f;
     private bool isMoving = false;
 
+    public int GetCurrentWaypointIndex() { return currentWaypointIndex; }
+
+    /// <summary>Reprend le trajet d'un autre wagon sans attendre ni revenir au premier waypoint.</summary>
+    public void ContinueFrom(int waypointIndex)
+    {
+        currentWaypointIndex = waypointIndex;
+        placeOnStart = false;
+        isMoving = true;
+    }
+
     void Start()
     {
-        if (waypoints != null && waypoints.Length > 0)
+        if (placeOnStart && waypoints != null && waypoints.Length > 0)
         {
             // Place le wagon sur le tout premier waypoint au lancement
             transform.position = waypoints[0].position;
