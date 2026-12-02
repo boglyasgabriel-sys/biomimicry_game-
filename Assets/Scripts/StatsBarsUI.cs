@@ -91,7 +91,7 @@ public class StatsBarsUI : MonoBehaviour
         // pour voir l'évolution des jauges en direct
         if (QuizManager.Instance != null && QuizManager.Instance.IsContextOrSolutionOpen) return false;
         if (GameIntroUI.IsShowing) return false;                             // présentation / tuto au lancement
-        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return false;
+        if (GameManager.Instance != null && (GameManager.Instance.IsGameOver || GameManager.Instance.IsGameWon)) return false;
         return true;
     }
 

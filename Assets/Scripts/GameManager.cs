@@ -31,6 +31,12 @@ public class GameManager : MonoBehaviour
     /// <summary>Vrai quand l'argent est tombé à 0 (écran Game Over affiché).</summary>
     public bool IsGameOver { get; private set; }
 
+    /// <summary>Vrai quand la satisfaction a atteint 100 % (écran YOU WIN).</summary>
+    public bool IsGameWon { get; private set; }
+
+    /// <summary>Part de l'argent dépensée, 0..1.</summary>
+    public float MoneySpent => 1f - Money;
+
     void Awake()
     {
         // Pattern Singleton persistant entre les scènes
@@ -76,6 +82,14 @@ public class GameManager : MonoBehaviour
 
         OnStatsChanged?.Invoke(Satisfaction, Money);
 
+        // Victoire prioritaire : si la dernière bonne réponse vide aussi le budget, le joueur a gagné
+        if (!IsGameWon && satisfactionSteps >= maxSatisfactionSteps)
+        {
+            IsGameWon = true;
+            WinUI.Show(); // s'affiche une fois la fenêtre de solution fermée
+            return;
+        }
+
         if (!IsGameOver && answersGiven >= maxMoneySteps)
         {
             IsGameOver = true;
@@ -84,18 +98,35 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Remet à zéro tous les quiz et les jauges, puis recharge la scène courante
-    /// (ce qui annule aussi les remplacements 3D : train, inondation, chaleur urbaine...).
+    /// Recommence tout le jeu depuis le début : quiz, jauges, première scène,
+    /// et séquence de lancement (présentation + tuto).
     /// </summary>
-    public void ResetGame()
+    public void RestartFromBeginning()
+    {
+        ResetState();
+        GameIntroUI.AllowReplay();
+        IntroController.AllowSkipOnNextLoad();
+        SceneManager.LoadScene(0);
+    }
+
+    void ResetState()
     {
         completedQuizzes.Clear();
         satisfactionSteps = 0;
         answersGiven = 0;
         IsGameOver = false;
+        IsGameWon = false;
         Time.timeScale = 1f;
-
         OnStatsChanged?.Invoke(Satisfaction, Money);
+    }
+
+    /// <summary>
+    /// Remet à zéro tous les quiz et les jauges, puis recharge la scène courante
+    /// (ce qui annule aussi les remplacements 3D : train, inondation, chaleur urbaine...).
+    /// </summary>
+    public void ResetGame()
+    {
+        ResetState();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

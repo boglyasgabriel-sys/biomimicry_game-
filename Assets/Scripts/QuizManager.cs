@@ -54,6 +54,8 @@ public class QuizManager : MonoBehaviour
     public HeatLossReplacer heatLossReplacer;
     public AdhesiveReplacer adhesiveReplacer;
     public VentilationReplacer ventilationReplacer;
+    public WildfiresReplacer wildfiresReplacer;
+    public WindowStrikesReplacer windowStrikesReplacer;
 
     /// <summary>Vrai si la fenêtre de contexte ou de solution (images plein écran) est affichée.</summary>
     public bool IsContextOrSolutionOpen =>
@@ -155,6 +157,8 @@ public class QuizManager : MonoBehaviour
         else if (id == "HeatLoss" && heatLossReplacer != null) heatLossReplacer.ReplaceHeatLossEnvironment();
         else if (id == "Adhesive" && adhesiveReplacer != null) adhesiveReplacer.ReplaceAdhesiveEnvironment();
         else if (id == "Ventilation" && ventilationReplacer != null) ventilationReplacer.ReplaceVentilationEnvironment();
+        else if (id == "Wildfires" && wildfiresReplacer != null) wildfiresReplacer.ReplaceWildfiresEnvironment();
+        else if (id == "WindowStrikes" && windowStrikesReplacer != null) windowStrikesReplacer.ReplaceWindowStrikesEnvironment();
     }
 
     void AddQuestionText(string id, string text, string[] options, int correctIndex)
@@ -244,6 +248,8 @@ public class QuizManager : MonoBehaviour
     void OnOptionSelected(int selectedIndex)
     {
         bool isCorrect = selectedIndex == correctAnswerIndex;
+        if (isCorrect) SfxPlayer.PlayRightAnswer();
+        else SfxPlayer.PlayWrongAnswer();
 
         // Jauges : chaque réponse coûte de l'argent, une bonne réponse augmente la satisfaction
         // (on ne compte pas un quiz déjà réussi une seconde fois)

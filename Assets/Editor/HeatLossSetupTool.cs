@@ -322,7 +322,7 @@ public static class HeatLossSetupTool
         m.name = "Windows_WarmGlow";
         m.SetColor("_BaseColor", new Color(1f, 0.86f, 0.55f));
         m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // sinon URP retire _EMISSION à l'import
         m.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 1.6f);
         AssetDatabase.CreateAsset(m, path);
         return m;

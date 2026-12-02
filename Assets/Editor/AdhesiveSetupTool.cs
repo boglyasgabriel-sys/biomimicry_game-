@@ -386,7 +386,7 @@ public static class AdhesiveSetupTool
     {
         Material m = CreateLit(name, color, 0f, 0.6f);
         m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // sinon URP retire _EMISSION à l'import
         m.SetColor("_EmissionColor", color * intensity);
         EditorUtility.SetDirty(m);
         return m;

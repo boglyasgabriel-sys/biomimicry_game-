@@ -22,6 +22,9 @@ public class IntroController : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { firstSceneLoaded = false; }
 
+    /// <summary>Le prochain chargement est un redémarrage du jeu : pas de transition de saison.</summary>
+    public static void AllowSkipOnNextLoad() { firstSceneLoaded = false; }
+
     void Awake()
     {
         // Au lancement du jeu, c'est GameIntroUI (présentation + tuto) qui s'affiche :

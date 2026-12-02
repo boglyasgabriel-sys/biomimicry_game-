@@ -240,7 +240,7 @@ public static class UrbanHeatSetupTool
 
         // Éclaircit la façade (une teinte multiplicative seule ne peut que l'assombrir)
         m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // sinon URP retire _EMISSION à l'import
         if (baseMap != null) m.SetTexture("_EmissionMap", baseMap);
         m.SetColor("_EmissionColor", Sand * 0.3f);
 

@@ -6,7 +6,7 @@ using System.Collections;
 /// <summary>
 /// Séquence de lancement du jeu (une seule fois par partie, jamais aux changements de saison) :
 ///  1. image de présentation pendant 2 s
-///  2. image de tuto, qui reste jusqu'au clic sur le bouton "OK" (en bas à gauche)
+///  2. image de tuto, qui reste jusqu'au clic sur le bouton "OK" (en haut à droite)
 /// À placer sur un objet de chaque scène (avec les deux sprites) : si la séquence a déjà été jouée,
 /// l'objet se détruit. L'écran de transition des saisons (IntroController) est ignoré au lancement.
 /// </summary>
@@ -33,6 +33,9 @@ public class GameIntroUI : MonoBehaviour
         hasPlayed = false;
         IsShowing = false;
     }
+
+    /// <summary>Rejoue la présentation et le tuto au prochain chargement de scène (bouton Retry).</summary>
+    public static void AllowReplay() { hasPlayed = false; }
 
     CanvasGroup presentationGroup;
     CanvasGroup tutorialGroup;
@@ -77,11 +80,11 @@ public class GameIntroUI : MonoBehaviour
         tutorialGroup.interactable = false;
         tutorialGroup.blocksRaycasts = false;
 
-        // Bouton OK en bas à gauche du tuto
+        // Bouton OK en haut à droite du tuto
         Image btnImg = CreateUI<Image>("OkButton", tutorialGroup.transform);
         RectTransform brt = btnImg.rectTransform;
-        brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0f, 0f);
-        brt.anchoredPosition = new Vector2(40f, 40f);
+        brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(1f, 1f);
+        brt.anchoredPosition = new Vector2(-40f, -40f);
         brt.sizeDelta = new Vector2(220f, 90f);
         btnImg.color = new Color(1f, 0.82f, 0.2f);
         Button button = btnImg.gameObject.AddComponent<Button>();
