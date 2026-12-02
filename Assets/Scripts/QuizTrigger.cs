@@ -9,6 +9,11 @@ public class QuizTrigger : MonoBehaviour
 
     private void OnMouseDown()
     {
+        // Pas de nouveau quiz pendant le Game Over ou si un quiz est déjà ouvert
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
+        if (GameIntroUI.IsShowing) return;
+        if (QuizManager.Instance != null && QuizManager.Instance.IsQuizOpen) return;
+
         string idToUse = string.IsNullOrEmpty(customQuestionID) ? gameObject.name : customQuestionID;
 
         if (QuizManager.Instance != null)

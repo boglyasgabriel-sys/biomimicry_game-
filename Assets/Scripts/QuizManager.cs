@@ -48,6 +48,23 @@ public class QuizManager : MonoBehaviour
     [Header("Gestionnaires de remplacement 3D")]
     public TrainReplacer trainReplacer; 
     public FloodingReplacer floodingReplacer;
+    public UrbanHeatReplacer urbanHeatReplacer;
+    public GlareReplacer glareReplacer;
+    public TrafficReplacer trafficReplacer;
+    public HeatLossReplacer heatLossReplacer;
+    public AdhesiveReplacer adhesiveReplacer;
+    public VentilationReplacer ventilationReplacer;
+
+    /// <summary>Vrai si la fenêtre de contexte ou de solution (images plein écran) est affichée.</summary>
+    public bool IsContextOrSolutionOpen =>
+        (contextWindow != null && contextWindow.activeSelf) ||
+        (solutionWindow != null && solutionWindow.activeSelf);
+
+    /// <summary>Vrai si une des fenêtres du quiz (contexte, quiz ou solution) est affichée.</summary>
+    public bool IsQuizOpen =>
+        (contextWindow != null && contextWindow.activeSelf) ||
+        (quizWindow != null && quizWindow.activeSelf) ||
+        (solutionWindow != null && solutionWindow.activeSelf);
 
     [Header("Images des Questions (Remplir ici)")]
     // La liste de l'Inspector ne demandera plus que l'ID et les 3 images
@@ -62,11 +79,15 @@ public class QuizManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
-
-        // On charge les textes en dur au démarrage
-        InitializeQuestions();
+        if (Instance == null)
+        {
+            Instance = this;
+            InitializeQuestions();
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     IEnumerator Start()
@@ -96,21 +117,21 @@ public class QuizManager : MonoBehaviour
         QuizTrigger[] triggers = FindObjectsByType<QuizTrigger>(FindObjectsSortMode.None);
         foreach (QuizTrigger trigger in triggers)
         {
-            string id = string.IsNullOrEmpty(trigger.customQuestionID) ? trigger.gameObject.name : trigger.customQuestionID;
+            string rawId = string.IsNullOrEmpty(trigger.customQuestionID) ? trigger.gameObject.name : trigger.customQuestionID;
+            string id = rawId.Trim();
 
             if (GameManager.Instance != null && GameManager.Instance.IsQuizCompleted(id))
             {
-                if (id == "TrainNoise" && trainReplacer != null) trainReplacer.ReplaceTrainModel();
-                else if (id == "Flooding" && floodingReplacer != null) floodingReplacer.ReplaceFloodingEnvironment();
-
+                ApplySceneChangesFor(id);
                 trigger.gameObject.SetActive(false);
             }
         }
     }
 
-    // Les textes et réponses sont de nouveau intouchables et stockés ici en dur
+    // Les textes et réponses sont stockés ici en dur
     void InitializeQuestions()
     {
+        questionsTextDictionary.Clear();
         AddQuestionText("TrainNoise", "How can we reduce train noise during winter?", new string[] { "Kingfisher beak shape", "Wall moss with lichens", "Infrasound like elephants" }, 0);
         AddQuestionText("UrbanHeat", "How can urban heat issues be solved in summer?", new string[] { "Shark skin micro-grooves", "Termite mound construction", "Sand fox burrows" }, 1);
         AddQuestionText("Flooding", "What biomimetic solution can prevent winter flooding?", new string[] { "Mole gallery", "Lotus leaf / reptile skin", "Elevated roads" }, 1);
@@ -123,6 +144,19 @@ public class QuizManager : MonoBehaviour
         AddQuestionText("Adhesive", "What biological model inspires strong winter adhesives?", new string[] { "Gecko feet", "Sequoia sap", "Leech suckers" }, 0);
     }
 
+    // Applique la modification 3D associée à un quiz réussi (bonne réponse ou rechargement de scène)
+    void ApplySceneChangesFor(string id)
+    {
+        if (id == "TrainNoise" && trainReplacer != null) trainReplacer.ReplaceTrainModel();
+        else if (id == "Flooding" && floodingReplacer != null) floodingReplacer.ReplaceFloodingEnvironment();
+        else if (id == "UrbanHeat" && urbanHeatReplacer != null) urbanHeatReplacer.ApplyUrbanHeatSolution();
+        else if (id == "Glare" && glareReplacer != null) glareReplacer.ApplyGlareSolution();
+        else if (id == "TrafficJams" && trafficReplacer != null) trafficReplacer.ReplaceTrafficEnvironment();
+        else if (id == "HeatLoss" && heatLossReplacer != null) heatLossReplacer.ReplaceHeatLossEnvironment();
+        else if (id == "Adhesive" && adhesiveReplacer != null) adhesiveReplacer.ReplaceAdhesiveEnvironment();
+        else if (id == "Ventilation" && ventilationReplacer != null) ventilationReplacer.ReplaceVentilationEnvironment();
+    }
+
     void AddQuestionText(string id, string text, string[] options, int correctIndex)
     {
         QuestionTextData q = new QuestionTextData { questionText = text, options = options, correctAnswerIndex = correctIndex };
@@ -131,33 +165,54 @@ public class QuizManager : MonoBehaviour
 
     public void TriggerQuizByName(string questionID, QuizTrigger trigger)
     {
+        if (string.IsNullOrWhiteSpace(questionID))
+        {
+            Debug.LogError("ID de question vide ou nul reçu par QuizManager !");
+            return;
+        }
+
+        // Sécurité au cas où le dictionnaire n'aurait pas encore été initialisé
+        if (questionsTextDictionary.Count == 0)
+        {
+            InitializeQuestions();
+        }
+
+        // Nettoyage des espaces invisibles avant/après l'ID
+        string cleanID = questionID.Trim();
+
         // 1. On récupère les textes depuis le dictionnaire codé en dur
-        if (questionsTextDictionary.TryGetValue(questionID, out QuestionTextData textData))
+        if (questionsTextDictionary.TryGetValue(cleanID, out QuestionTextData textData))
         {
             currentTrigger = trigger;
-            currentQuestionID = questionID;
+            currentQuestionID = cleanID;
             correctAnswerIndex = textData.correctAnswerIndex;
 
-            questionText.text = textData.questionText;
+            if (questionText != null) questionText.text = textData.questionText;
 
             for (int i = 0; i < optionButtons.Length; i++)
             {
                 if (i < textData.options.Length)
                 {
-                    optionButtons[i].gameObject.SetActive(true);
-                    optionTexts[i].text = textData.options[i];
-                    int index = i;
-                    optionButtons[i].onClick.RemoveAllListeners();
-                    optionButtons[i].onClick.AddListener(() => OnOptionSelected(index));
+                    if (optionButtons[i] != null)
+                    {
+                        optionButtons[i].gameObject.SetActive(true);
+                        int index = i;
+                        optionButtons[i].onClick.RemoveAllListeners();
+                        optionButtons[i].onClick.AddListener(() => OnOptionSelected(index));
+                    }
+                    if (i < optionTexts.Length && optionTexts[i] != null)
+                    {
+                        optionTexts[i].text = textData.options[i];
+                    }
                 }
-                else
+                else if (optionButtons[i] != null)
                 {
                     optionButtons[i].gameObject.SetActive(false);
                 }
             }
 
-            // 2. On récupère les images depuis l'Inspector
-            QuestionVisuals visuals = questionsVisualsList.Find(v => v.id == questionID);
+            // 2. On récupère les images depuis l'Inspector (en ignorant aussi les espaces éventuels)
+            QuestionVisuals visuals = questionsVisualsList.Find(v => v.id != null && v.id.Trim() == cleanID);
             if (visuals != null)
             {
                 if (contextImageDisplay != null) contextImageDisplay.sprite = visuals.contextImage;
@@ -166,24 +221,24 @@ public class QuizManager : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning($"Aucune image configurée dans l'Inspector pour l'ID : {questionID}");
+                Debug.LogWarning($"Aucune image configurée dans l'Inspector pour l'ID : '{cleanID}'");
             }
 
             // On lance la séquence
-            contextWindow.SetActive(true);
-            quizWindow.SetActive(false);
-            solutionWindow.SetActive(false);
+            if (contextWindow != null) contextWindow.SetActive(true);
+            if (quizWindow != null) quizWindow.SetActive(false);
+            if (solutionWindow != null) solutionWindow.SetActive(false);
         }
         else
         {
-            Debug.LogError($"Aucun texte trouvé pour l'ID : {questionID} dans le code en dur !");
+            Debug.LogError($"Aucun texte trouvé pour l'ID : '{cleanID}' dans le code en dur !");
         }
     }
 
     public void ProceedToQuiz()
     {
-        contextWindow.SetActive(false);
-        quizWindow.SetActive(true);
+        if (contextWindow != null) contextWindow.SetActive(false);
+        if (quizWindow != null) quizWindow.SetActive(true);
     }
 
     void OnOptionSelected(int selectedIndex)
@@ -197,13 +252,12 @@ public class QuizManager : MonoBehaviour
 
         if (isCorrect)
         {
-            quizWindow.SetActive(false);
-            solutionWindow.SetActive(true);
+            if (quizWindow != null) quizWindow.SetActive(false);
+            if (solutionWindow != null) solutionWindow.SetActive(true);
 
             if (GameManager.Instance != null) GameManager.Instance.MarkQuizCompleted(currentQuestionID);
 
-            if (currentQuestionID == "TrainNoise" && trainReplacer != null) trainReplacer.ReplaceTrainModel();
-            else if (currentQuestionID == "Flooding" && floodingReplacer != null) floodingReplacer.ReplaceFloodingEnvironment();
+            ApplySceneChangesFor(currentQuestionID);
 
             if (currentTrigger != null) currentTrigger.OnQuestionAnsweredCorrectly();
         }
@@ -215,6 +269,6 @@ public class QuizManager : MonoBehaviour
 
     public void CloseSolution()
     {
-        solutionWindow.SetActive(false);
+        if (solutionWindow != null) solutionWindow.SetActive(false);
     }
 }

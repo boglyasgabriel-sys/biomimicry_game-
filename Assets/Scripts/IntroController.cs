@@ -16,8 +16,23 @@ public class IntroController : MonoBehaviour
     [Tooltip("Durée de la transition en fondu (en secondes)")]
     public float fadeDuration = 0.5f;   
 
+    // Faux tant que la première scène du jeu n'a pas été chargée
+    static bool firstSceneLoaded;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { firstSceneLoaded = false; }
+
     void Awake()
     {
+        // Au lancement du jeu, c'est GameIntroUI (présentation + tuto) qui s'affiche :
+        // la transition de saison ne sert qu'aux changements de scène suivants
+        if (!firstSceneLoaded)
+        {
+            firstSceneLoaded = true;
+            gameObject.SetActive(false);
+            return;
+        }
+
         // 1. S'assure que le Canvas est actif dès le lancement
         gameObject.SetActive(true);
 

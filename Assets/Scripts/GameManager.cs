@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -26,6 +27,9 @@ public class GameManager : MonoBehaviour
 
     /// <summary>Déclenché à chaque changement des jauges (satisfaction, argent).</summary>
     public event Action<float, float> OnStatsChanged;
+
+    /// <summary>Vrai quand l'argent est tombé à 0 (écran Game Over affiché).</summary>
+    public bool IsGameOver { get; private set; }
 
     void Awake()
     {
@@ -71,5 +75,27 @@ public class GameManager : MonoBehaviour
             satisfactionSteps = Mathf.Min(satisfactionSteps + 1, maxSatisfactionSteps);
 
         OnStatsChanged?.Invoke(Satisfaction, Money);
+
+        if (!IsGameOver && answersGiven >= maxMoneySteps)
+        {
+            IsGameOver = true;
+            GameOverUI.Show();
+        }
+    }
+
+    /// <summary>
+    /// Remet à zéro tous les quiz et les jauges, puis recharge la scène courante
+    /// (ce qui annule aussi les remplacements 3D : train, inondation, chaleur urbaine...).
+    /// </summary>
+    public void ResetGame()
+    {
+        completedQuizzes.Clear();
+        satisfactionSteps = 0;
+        answersGiven = 0;
+        IsGameOver = false;
+        Time.timeScale = 1f;
+
+        OnStatsChanged?.Invoke(Satisfaction, Money);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
